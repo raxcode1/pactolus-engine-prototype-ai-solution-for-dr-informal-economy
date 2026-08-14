@@ -1,0 +1,40 @@
+export const sampleProfiles = {
+  classicRetail: {
+    applicant_id: 'A-1001',
+    daily_cash_sales: 1500,
+    supplier_invoice_frequency: 30,
+    telco_topup_amount: 250,
+    utility_payment_history: 90,
+    foot_traffic_index: 78,
+    geo_latitude: 18.5,
+    geo_longitude: -69.9,
+    business_sector: 'colmado',
+    income_cycle: 'daily',
+  },
+  lowRisk: {
+    applicant_id: 'A-2002',
+    daily_cash_sales: 2200,
+    supplier_invoice_frequency: 45,
+    telco_topup_amount: 180,
+    utility_payment_history: 96,
+    foot_traffic_index: 85,
+    geo_latitude: 18.7,
+    geo_longitude: -70.1,
+    business_sector: 'retail',
+    income_cycle: 'weekly',
+  },
+  cautionProfile: {
+    applicant_id: 'A-3003',
+    daily_cash_sales: 900,
+    supplier_invoice_frequency: 12,
+    telco_topup_amount: 410,
+    utility_payment_history: 42,
+    foot_traffic_index: 56,
+    geo_latitude: 18.2,
+    geo_longitude: -69.5,
+    business_sector: 'restaurant',
+    income_cycle: 'daily',
+  },
+};
+
+export type SampleProfileKey = keyof typeof sampleProfiles;

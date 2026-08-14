@@ -1,0 +1,1 @@
+"""Spatial economic profiler package."""
