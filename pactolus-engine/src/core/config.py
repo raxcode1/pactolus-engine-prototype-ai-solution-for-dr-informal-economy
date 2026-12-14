@@ -35,6 +35,10 @@ class Settings(BaseSettings):
     database_url: str = Field(default="postgresql+asyncpg://pactolus:pactolus@db:5432/pactolus")
     redis_url: str = Field(default="redis://redis:6379/0")
     log_level: str = Field(default="INFO")
+    cors_origins: str = Field(
+        default="*",
+        description="Comma-separated list of allowed browser origins, or * for any.",
+    )
     xgboost_model_path: str = Field(default="models/xgb_credit_model.json")
     lightgbm_model_path: str = Field(default="models/lgbm_anomaly_model.txt")
 
@@ -42,6 +46,11 @@ class Settings(BaseSettings):
     def jwt_secret(self) -> str:
         """Return the configured application secret as plain text."""
         return self.secret_key.get_secret_value()
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        """Return the allowed CORS origins as a list."""
+        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
 
     @property
     def is_development(self) -> bool:
