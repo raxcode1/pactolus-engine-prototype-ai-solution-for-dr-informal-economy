@@ -16,13 +16,7 @@ sqlalchemy = "^2.0.35"
 asyncpg = "^0.29.0"
 celery = "^5.5.3"
 PyJWT = "^2.10.1"
-xgboost = "^2.1.2"
-lightgbm = "^4.5.0"
-shap = "^0.46.0"
-scikit-learn = "^1.5.2"
-geopandas = "^1.0.1"
 redis = "^5.0.0"
-psycopg = { version = "^3.2.1", extras = ["binary"] }
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^8.3.3"

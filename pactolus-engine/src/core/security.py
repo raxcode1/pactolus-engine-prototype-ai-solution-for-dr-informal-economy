@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import jwt
 from jwt import InvalidTokenError
@@ -12,7 +12,7 @@ from src.core.config import settings
 
 def create_access_token(subject: str, expires_delta: int | None = None) -> str:
     """Create a signed JWT access token for a given subject."""
-    expire = datetime.now(timezone.utc) + timedelta(
+    expire = datetime.now(UTC) + timedelta(
         minutes=expires_delta or settings.access_token_expire_minutes
     )
     to_encode: dict[str, str | float] = {"sub": subject, "exp": float(expire.timestamp())}

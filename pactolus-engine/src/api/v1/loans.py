@@ -18,6 +18,7 @@ def quote_loan(payload: LoanRequest) -> LoanQuote:
         requested_amount=payload.requested_amount,
         monthly_cash_flow=payload.monthly_cash_flow,
         income_cycle=payload.income_cycle,
+        current_debt=payload.current_debt,
     )
     return LoanQuote(
         approved_amount=plan.approved_amount,

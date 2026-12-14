@@ -2,7 +2,14 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
+
+DAYS_PER_MONTH = 30
+# Share of daily cash flow that can safely go to loan repayment.
+AFFORDABILITY_RATIO = 0.30
+# Longest repayment term offered, in days.
+MAX_TERM_DAYS = 180
 
 
 @dataclass
@@ -19,13 +26,28 @@ class LoanPlan:
 class MicroLoanCalculator:
     """Compute a conservative loan plan using daily cash-flow capacity."""
 
-    def calculate(self, requested_amount: float, monthly_cash_flow: float, income_cycle: str) -> LoanPlan:
-        """Recommend a safe loan amount and repayment rhythm."""
-        cycle_factor = {"daily": 1.0, "weekly": 7.0, "monthly": 30.0}.get(income_cycle.lower(), 1.0)
-        capacity = max(0.0, monthly_cash_flow / max(cycle_factor, 1.0))
-        approved_amount = min(requested_amount, max(100.0, capacity * 2.5))
-        repayment_days = max(7, int((approved_amount / max(capacity, 1.0)) * 1.8))
-        daily_payment = approved_amount / max(repayment_days, 1)
+    def calculate(
+        self,
+        requested_amount: float,
+        monthly_cash_flow: float,
+        income_cycle: str,
+        current_debt: float = 0.0,
+    ) -> LoanPlan:
+        """Recommend a safe loan amount and repayment rhythm.
+
+        `max_capacity` is the largest daily payment the borrower can afford:
+        a fixed share of daily cash flow, minus what existing debt already takes.
+        """
+        daily_cash_flow = max(0.0, monthly_cash_flow) / DAYS_PER_MONTH
+        debt_daily_service = max(0.0, current_debt) / MAX_TERM_DAYS
+        capacity = max(0.0, daily_cash_flow * AFFORDABILITY_RATIO - debt_daily_service)
+
+        approved_amount = min(requested_amount, capacity * MAX_TERM_DAYS)
+        if approved_amount <= 0 or capacity <= 0:
+            return LoanPlan(0.0, 0.0, 0, income_cycle.lower(), round(capacity, 2))
+
+        repayment_days = max(7, math.ceil(approved_amount / capacity))
+        daily_payment = approved_amount / repayment_days
         return LoanPlan(
             approved_amount=round(approved_amount, 2),
             estimated_daily_payment=round(daily_payment, 2),
