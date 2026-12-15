@@ -6,6 +6,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
+from src.schemas.statements import StatementScoreInput
+
 
 class AlternativeCreditInput(BaseModel):
     """Representative alternative-data profile for an informal borrower."""
@@ -22,6 +24,10 @@ class AlternativeCreditInput(BaseModel):
     income_cycle: Literal["daily", "weekly", "monthly"] = Field(
         default="daily",
         description="Primary income cycle for repayment scheduling.",
+    )
+    statement: StatementScoreInput | None = Field(
+        default=None,
+        description="Signals from POST /api/v1/statements/analyze. Leave out to score the form alone.",
     )
 
     @field_validator("business_sector")

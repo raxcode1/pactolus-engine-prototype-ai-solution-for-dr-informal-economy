@@ -1,24 +1,29 @@
 import { useState } from 'react';
 import { FileText } from 'lucide-react';
 
+const MAX_BYTES = 1024 * 1024;
+
 type StatementUploadProps = {
-  onFileSelected?: (file: File) => void;
+  selectedFile: File | null;
+  onFileSelected: (file: File) => void;
 };
 
-export function StatementUpload({ onFileSelected }: StatementUploadProps) {
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+export function StatementUpload({ selectedFile, onFileSelected }: StatementUploadProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
   const handleFile = (file: File | null) => {
     if (!file) return;
-    if (file.type !== 'application/pdf') {
+    if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
       setMessage('Only PDF files are accepted.');
       return;
     }
+    if (file.size > MAX_BYTES) {
+      setMessage('The file is larger than 1 MB.');
+      return;
+    }
     setMessage(null);
-    setSelectedFile(file);
-    onFileSelected?.(file);
+    onFileSelected(file);
   };
 
   return (
@@ -41,7 +46,11 @@ export function StatementUpload({ onFileSelected }: StatementUploadProps) {
         <input
           type="file"
           accept="application/pdf"
-          onChange={(event) => handleFile(event.target.files?.[0] ?? null)}
+          className="sr-only"
+          onChange={(event) => {
+            handleFile(event.target.files?.[0] ?? null);
+            event.target.value = '';
+          }}
         />
         <FileText className="h-6 w-6 shrink-0 text-slate-500" />
         <div className="min-w-0 flex-1">

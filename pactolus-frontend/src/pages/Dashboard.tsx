@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { sampleProfiles, type SampleProfileKey } from '@/data/sampleProfiles';
+import { formatMoney } from '@/lib/format';
+import type { StatementAnalysis } from '@/services/api';
 
 const defaultForm = {
   applicant_id: 'A-1001',
@@ -29,6 +31,8 @@ const factorDescriptions: Record<string, string> = {
   telco_topup_amount: 'Phone top-ups reflect day-to-day transaction activity.',
   utility_payment_history: 'On-time utility payments show payment discipline.',
   foot_traffic_index: 'Customer flow indicates commercial activity.',
+  statement_daily_income: 'Income confirmed by the bank statement.',
+  statement_income_stability: 'Steady weekly income in the bank statement.',
 };
 
 const activityFields: { field: NumberField; label: string; step?: string }[] = [
@@ -56,7 +60,13 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
-export default function Dashboard() {
+type DashboardProps = {
+  statement: StatementAnalysis | null;
+  onRemoveStatement: () => void;
+  onAddStatement: () => void;
+};
+
+export default function Dashboard({ statement, onRemoveStatement, onAddStatement }: DashboardProps) {
   const [form, setForm] = useState<FormState>(defaultForm);
   const { mutate, data, isPending, error } = useCreditScore();
 
@@ -88,8 +98,18 @@ export default function Dashboard() {
       foot_traffic_index: Number(form.foot_traffic_index),
       geo_latitude: Number(form.geo_latitude),
       geo_longitude: Number(form.geo_longitude),
+      statement: statement
+        ? {
+            average_daily_income: statement.signals.average_daily_income,
+            income_stability: statement.signals.income_stability,
+          }
+        : null,
     });
   };
+
+  const declaredSales = Number(form.daily_cash_sales);
+  const statementIncome = statement?.signals.average_daily_income ?? 0;
+  const declaredFarAbove = statement !== null && declaredSales > statementIncome * 1.5;
 
   const renderNumberField = ({ field, label, step }: { field: NumberField; label: string; step?: string }) => (
     <Field key={field} label={label}>
@@ -178,6 +198,42 @@ export default function Dashboard() {
                 {activityFields.map(renderNumberField)}
               </fieldset>
 
+              <section className="border-t border-slate-200 pt-5">
+                <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-500">Bank statement</p>
+                {statement ? (
+                  <div className="space-y-2 rounded border border-slate-200 bg-slate-50 p-3 text-sm">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="text-slate-700">
+                        <p className="font-medium text-slate-900">
+                          {statement.account_holder ?? 'Statement attached'}
+                          {statement.account_last4 && ` · account ending ${statement.account_last4}`}
+                        </p>
+                        <p>
+                          {formatMoney(statementIncome, statement.currency)} income per day · steadiness{' '}
+                          {Math.round(statement.signals.income_stability)}/100 · {statement.signals.period_days} days
+                        </p>
+                      </div>
+                      <Button type="button" variant="ghost" size="sm" onClick={onRemoveStatement}>
+                        Remove
+                      </Button>
+                    </div>
+                    {declaredFarAbove && (
+                      <p className="rounded border border-caution-700/30 bg-caution-50 p-2 text-caution-700">
+                        Declared daily cash sales ({formatMoney(declaredSales, statement.currency)}) are well above the
+                        income the statement shows. A reviewer would ask about the difference.
+                      </p>
+                    )}
+                  </div>
+                ) : (
+                  <div className="flex items-center justify-between gap-3 rounded border border-dashed border-slate-300 p-3 text-sm">
+                    <p className="text-slate-600">No statement attached. The score uses the form only.</p>
+                    <Button type="button" variant="outline" size="sm" onClick={onAddStatement}>
+                      Add statement
+                    </Button>
+                  </div>
+                )}
+              </section>
+
               <fieldset className="grid gap-4 border-t border-slate-200 pt-5 md:grid-cols-2">
                 <legend className="sr-only">Location</legend>
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 md:col-span-2">Location</p>
@@ -220,6 +276,12 @@ export default function Dashboard() {
                           : data.risk_band === 'medium'
                             ? 'Needs manual review'
                             : 'Not recommended'}
+                      </dd>
+                    </div>
+                    <div className="col-span-2">
+                      <dt className="text-slate-500">Based on</dt>
+                      <dd className="font-medium text-slate-900">
+                        {data.statement_used ? 'Application form and bank statement' : 'Application form only'}
                       </dd>
                     </div>
                   </dl>
