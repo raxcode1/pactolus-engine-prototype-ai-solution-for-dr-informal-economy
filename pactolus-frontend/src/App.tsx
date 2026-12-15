@@ -1,43 +1,59 @@
 import { useState } from 'react';
-import { LayoutDashboard, UploadCloud } from 'lucide-react';
 import Dashboard from '@/pages/Dashboard';
 import Upload from '@/pages/Upload';
-import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+
+type View = 'assessment' | 'documents';
+
+const tabs: { id: View; label: string }[] = [
+  { id: 'assessment', label: 'Credit assessment' },
+  { id: 'documents', label: 'Documents' },
+];
 
 export default function App() {
-  const [activeView, setActiveView] = useState<'dashboard' | 'upload'>('dashboard');
+  const [activeView, setActiveView] = useState<View>('assessment');
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 md:px-6">
-        <header className="rounded-3xl border border-slate-200 bg-white/90 p-4 shadow-soft backdrop-blur-sm">
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.26em] text-brand-600">Pactolus Engine AI</p>
-              <h1 className="mt-1 text-2xl font-bold text-slate-900">Data Credit Workspace</h1>
-            </div>
-
-            <nav className="flex gap-2">
-              <Button
-                variant={activeView === 'dashboard' ? 'success' : 'secondary'}
-                onClick={() => setActiveView('dashboard')}
-              >
-                <LayoutDashboard className="mr-2 h-4 w-4" />
-                Dashboard
-              </Button>
-              <Button
-                variant={activeView === 'upload' ? 'success' : 'secondary'}
-                onClick={() => setActiveView('upload')}
-              >
-                <UploadCloud className="mr-2 h-4 w-4" />
-                Upload
-              </Button>
-            </nav>
+    <div className="flex min-h-screen flex-col bg-[#f4f6f8] text-slate-800">
+      <header className="bg-navy-800 text-white">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 md:px-6">
+          <div className="flex items-baseline gap-3">
+            <span className="text-lg font-semibold tracking-tight">Pactolus</span>
+            <span className="hidden text-sm text-navy-200 sm:inline">Small business credit</span>
           </div>
-        </header>
+          <span className="text-xs text-navy-200">Demo environment</span>
+        </div>
+        <nav className="border-t border-navy-700 bg-navy-700">
+          <div className="mx-auto flex max-w-6xl gap-1 px-4 md:px-6">
+            {tabs.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveView(tab.id)}
+                aria-current={activeView === tab.id ? 'page' : undefined}
+                className={cn(
+                  'border-b-2 px-3 py-2.5 text-sm font-medium transition-colors',
+                  activeView === tab.id
+                    ? 'border-white text-white'
+                    : 'border-transparent text-navy-200 hover:text-white',
+                )}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </nav>
+      </header>
 
-        {activeView === 'dashboard' ? <Dashboard /> : <Upload />}
-      </div>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 md:px-6">
+        {activeView === 'assessment' ? <Dashboard /> : <Upload />}
+      </main>
+
+      <footer className="border-t border-slate-300 bg-white">
+        <div className="mx-auto max-w-6xl px-4 py-4 text-xs text-slate-500 md:px-6">
+          Pactolus is a portfolio prototype. Scores are illustrative and are not a lending decision.
+        </div>
+      </footer>
     </div>
   );
 }

@@ -1,12 +1,10 @@
 import { useMemo, useState } from 'react';
-import { AlertCircle, CheckCircle2, ShieldCheck, Sparkles } from 'lucide-react';
 import { useCreditScore } from '@/hooks/useCreditScore';
 import { CreditScoreGauge } from '@/components/CreditScoreGauge';
 import { FactorList } from '@/components/FactorList';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { DataCreditHero } from '@/components/DataCreditHero';
 import { sampleProfiles, type SampleProfileKey } from '@/data/sampleProfiles';
 
 const defaultForm = {
@@ -22,40 +20,60 @@ const defaultForm = {
   income_cycle: 'daily',
 };
 
-export default function Dashboard() {
-  const [form, setForm] = useState(defaultForm);
-  const { mutate, data, isPending, error } = useCreditScore();
+type FormState = typeof defaultForm;
+type NumberField = Exclude<keyof FormState, 'applicant_id' | 'business_sector' | 'income_cycle'>;
 
-  const loadSampleProfile = (key: SampleProfileKey) => {
-    setForm(sampleProfiles[key]);
-  };
+const factorDescriptions: Record<string, string> = {
+  daily_cash_sales: 'Steady daily income supports repayment.',
+  supplier_invoice_frequency: 'Regular supplier purchases point to an active business.',
+  telco_topup_amount: 'Phone top-ups reflect day-to-day transaction activity.',
+  utility_payment_history: 'On-time utility payments show payment discipline.',
+  foot_traffic_index: 'Customer flow indicates commercial activity.',
+};
+
+const activityFields: { field: NumberField; label: string; step?: string }[] = [
+  { field: 'daily_cash_sales', label: 'Daily cash sales' },
+  { field: 'supplier_invoice_frequency', label: 'Supplier invoice frequency' },
+  { field: 'telco_topup_amount', label: 'Phone top-up amount' },
+  { field: 'utility_payment_history', label: 'Utility payment history' },
+  { field: 'foot_traffic_index', label: 'Foot traffic index' },
+];
+
+const locationFields: { field: NumberField; label: string; step?: string }[] = [
+  { field: 'geo_latitude', label: 'Latitude', step: '0.1' },
+  { field: 'geo_longitude', label: 'Longitude', step: '0.1' },
+];
+
+const selectClass =
+  'h-10 w-full rounded border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-navy-600 focus:outline-none focus:ring-1 focus:ring-navy-600';
+
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <label className="block space-y-1.5">
+      <span className="text-sm font-medium text-slate-700">{label}</span>
+      {children}
+    </label>
+  );
+}
+
+export default function Dashboard() {
+  const [form, setForm] = useState<FormState>(defaultForm);
+  const { mutate, data, isPending, error } = useCreditScore();
 
   const factors = useMemo(() => {
     if (!data?.explainability?.feature_importance) return [];
 
-    const entries = Object.entries(data.explainability.feature_importance)
+    return Object.entries(data.explainability.feature_importance)
       .map(([key, value]) => ({
         label: key.replace(/_/g, ' '),
         value,
-        description:
-          key === 'daily_cash_sales'
-            ? 'Income consistency is a strong signal for repayment capacity.'
-            : key === 'supplier_invoice_frequency'
-              ? 'Regular supplier activity suggests a healthier business cycle.'
-              : key === 'telco_topup_amount'
-                ? 'Phone usage can reflect transaction activity and stability.'
-                : key === 'utility_payment_history'
-                  ? 'Utility payments show routine financial discipline.'
-                  : key === 'foot_traffic_index'
-                    ? 'Customer flow is a useful proxy for commercial activity.'
-                    : 'Geographic location influences risk based on local patterns.',
+        description: factorDescriptions[key] ?? 'Location-based risk pattern.',
       }))
-      .sort((a, b) => b.value - a.value);
-
-    return entries.slice(0, 5);
+      .sort((a, b) => b.value - a.value)
+      .slice(0, 5);
   }, [data]);
 
-  const updateForm = (field: keyof typeof defaultForm, value: string | number) => {
+  const updateForm = (field: keyof FormState, value: string | number) => {
     setForm((current) => ({ ...current, [field]: value }));
   };
 
@@ -73,200 +91,154 @@ export default function Dashboard() {
     });
   };
 
+  const renderNumberField = ({ field, label, step }: { field: NumberField; label: string; step?: string }) => (
+    <Field key={field} label={label}>
+      <Input
+        type="number"
+        step={step}
+        value={form[field]}
+        onChange={(event) => updateForm(field, Number(event.target.value))}
+      />
+    </Field>
+  );
+
   return (
-    <div className="mx-auto max-w-7xl space-y-8 p-6">
-      <DataCreditHero />
-
-      <header className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+    <div className="space-y-5">
+      <div className="flex flex-col gap-1 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand-600">Pactolus Engine AI</p>
-          <h1 className="text-3xl font-bold text-slate-900">Data Credit overview</h1>
+          <h1 className="text-2xl font-semibold text-slate-900">New credit assessment</h1>
+          <p className="text-sm text-slate-600">
+            Enter the applicant's business activity to estimate a credit score from 300 to 850.
+          </p>
         </div>
-        <div className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-3 py-2 text-sm font-medium text-brand-700">
-          <ShieldCheck className="h-4 w-4" />
-          Alternative credit assessment
-        </div>
-      </header>
+        <label className="flex items-center gap-2 text-sm text-slate-600">
+          <span>Load sample applicant</span>
+          <select
+            className={`${selectClass} w-auto`}
+            defaultValue=""
+            onChange={(event) => {
+              const key = event.target.value as SampleProfileKey;
+              if (key) setForm(sampleProfiles[key]);
+            }}
+          >
+            <option value="" disabled>
+              Choose
+            </option>
+            {Object.entries(sampleProfiles).map(([key, profile]) => (
+              <option key={key} value={key}>
+                {profile.applicant_id} ({profile.business_sector})
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
 
-      <div className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
+      <div className="grid gap-5 lg:grid-cols-[1.15fr_0.85fr]">
         <Card>
           <CardHeader>
-            <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-              <CardTitle>Applicant risk profile</CardTitle>
-              <div className="flex flex-wrap gap-2">
-                {Object.entries(sampleProfiles).map(([key, profile]) => (
-                  <Button
-                    key={key}
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => loadSampleProfile(key as SampleProfileKey)}
-                  >
-                    {profile.applicant_id}
-                  </Button>
-                ))}
-              </div>
-            </div>
+            <CardTitle>Applicant details</CardTitle>
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleSubmit} className="grid gap-4 md:grid-cols-2">
-              <label className="space-y-2">
-                <span className="text-sm font-medium text-slate-700">Applicant ID</span>
-                <Input
-                  value={form.applicant_id}
-                  onChange={(event) => updateForm('applicant_id', event.target.value)}
-                />
-              </label>
+            <form onSubmit={handleSubmit} className="space-y-6">
+              <fieldset className="grid gap-4 md:grid-cols-3">
+                <legend className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-500">Applicant</legend>
+                <Field label="Applicant ID">
+                  <Input value={form.applicant_id} onChange={(event) => updateForm('applicant_id', event.target.value)} />
+                </Field>
+                <Field label="Business sector">
+                  <select
+                    value={form.business_sector}
+                    onChange={(event) => updateForm('business_sector', event.target.value)}
+                    className={selectClass}
+                  >
+                    <option value="colmado">Colmado</option>
+                    <option value="restaurant">Restaurant</option>
+                    <option value="transport">Transport</option>
+                    <option value="retail">Retail</option>
+                  </select>
+                </Field>
+                <Field label="Income cycle">
+                  <select
+                    value={form.income_cycle}
+                    onChange={(event) => updateForm('income_cycle', event.target.value)}
+                    className={selectClass}
+                  >
+                    <option value="daily">Daily</option>
+                    <option value="weekly">Weekly</option>
+                    <option value="monthly">Monthly</option>
+                  </select>
+                </Field>
+              </fieldset>
 
-              <label className="space-y-2">
-                <span className="text-sm font-medium text-slate-700">Business sector</span>
-                <select
-                  value={form.business_sector}
-                  onChange={(event) => updateForm('business_sector', event.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 outline-none transition focus:border-brand-500"
-                >
-                  <option value="colmado">Colmado</option>
-                  <option value="restaurant">Restaurant</option>
-                  <option value="transport">Transport</option>
-                  <option value="retail">Retail</option>
-                </select>
-              </label>
+              <fieldset className="grid gap-4 border-t border-slate-200 pt-5 md:grid-cols-2">
+                <legend className="sr-only">Business activity</legend>
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 md:col-span-2">
+                  Business activity
+                </p>
+                {activityFields.map(renderNumberField)}
+              </fieldset>
 
-              <label className="space-y-2">
-                <span className="text-sm font-medium text-slate-700">Daily cash sales</span>
-                <Input
-                  type="number"
-                  value={form.daily_cash_sales}
-                  onChange={(event) => updateForm('daily_cash_sales', Number(event.target.value))}
-                />
-              </label>
+              <fieldset className="grid gap-4 border-t border-slate-200 pt-5 md:grid-cols-2">
+                <legend className="sr-only">Location</legend>
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 md:col-span-2">Location</p>
+                {locationFields.map(renderNumberField)}
+              </fieldset>
 
-              <label className="space-y-2">
-                <span className="text-sm font-medium text-slate-700">Supplier invoice frequency</span>
-                <Input
-                  type="number"
-                  value={form.supplier_invoice_frequency}
-                  onChange={(event) => updateForm('supplier_invoice_frequency', Number(event.target.value))}
-                />
-              </label>
-
-              <label className="space-y-2">
-                <span className="text-sm font-medium text-slate-700">Telco top-up amount</span>
-                <Input
-                  type="number"
-                  value={form.telco_topup_amount}
-                  onChange={(event) => updateForm('telco_topup_amount', Number(event.target.value))}
-                />
-              </label>
-
-              <label className="space-y-2">
-                <span className="text-sm font-medium text-slate-700">Utility payment history</span>
-                <Input
-                  type="number"
-                  value={form.utility_payment_history}
-                  onChange={(event) => updateForm('utility_payment_history', Number(event.target.value))}
-                />
-              </label>
-
-              <label className="space-y-2">
-                <span className="text-sm font-medium text-slate-700">Foot traffic index</span>
-                <Input
-                  type="number"
-                  value={form.foot_traffic_index}
-                  onChange={(event) => updateForm('foot_traffic_index', Number(event.target.value))}
-                />
-              </label>
-
-              <label className="space-y-2">
-                <span className="text-sm font-medium text-slate-700">Income cycle</span>
-                <select
-                  value={form.income_cycle}
-                  onChange={(event) => updateForm('income_cycle', event.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 outline-none transition focus:border-brand-500"
-                >
-                  <option value="daily">Daily</option>
-                  <option value="weekly">Weekly</option>
-                  <option value="monthly">Monthly</option>
-                </select>
-              </label>
-
-              <label className="space-y-2">
-                <span className="text-sm font-medium text-slate-700">Latitude</span>
-                <Input
-                  type="number"
-                  step="0.1"
-                  value={form.geo_latitude}
-                  onChange={(event) => updateForm('geo_latitude', Number(event.target.value))}
-                />
-              </label>
-
-              <label className="space-y-2">
-                <span className="text-sm font-medium text-slate-700">Longitude</span>
-                <Input
-                  type="number"
-                  step="0.1"
-                  value={form.geo_longitude}
-                  onChange={(event) => updateForm('geo_longitude', Number(event.target.value))}
-                />
-              </label>
-
-              <div className="md:col-span-2 flex justify-end">
-                <Button type="submit" variant="success" size="lg" disabled={isPending}>
-                  {isPending ? 'Assessing...' : 'Check score'}
+              <div className="flex justify-end border-t border-slate-200 pt-5">
+                <Button type="submit" disabled={isPending}>
+                  {isPending ? 'Calculating...' : 'Calculate score'}
                 </Button>
               </div>
             </form>
           </CardContent>
         </Card>
 
-        <div className="space-y-6">
+        <div className="space-y-5">
           <Card>
             <CardHeader>
-              <CardTitle>Credit score</CardTitle>
+              <CardTitle>Result</CardTitle>
             </CardHeader>
             <CardContent>
-              {data ? (
+              {error ? (
+                <div className="rounded border border-negative-700/30 bg-negative-50 p-3 text-sm text-negative-700">
+                  <p className="font-semibold">The assessment could not be completed.</p>
+                  <p className="mt-1">{error.message}</p>
+                </div>
+              ) : data ? (
                 <>
-                  <CreditScoreGauge score={data.risk_score} />
-                  <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                    <div className="mb-2 flex items-center gap-2 text-brand-700">
-                      {data.risk_band === 'low' ? <CheckCircle2 className="h-5 w-5" /> : <AlertCircle className="h-5 w-5" />}
-                      <span className="font-semibold uppercase tracking-wide">{data.risk_band} risk</span>
+                  <CreditScoreGauge score={data.risk_score} band={data.risk_band} />
+                  <dl className="grid grid-cols-2 gap-3 border-t border-slate-200 pt-4 text-sm">
+                    <div>
+                      <dt className="text-slate-500">Applicant</dt>
+                      <dd className="font-medium text-slate-900">{data.applicant_id}</dd>
                     </div>
-                    <p className="text-sm text-slate-600">
-                      {data.risk_band === 'low'
-                        ? 'This applicant shows strong signs of business stability and repayment readiness.'
-                        : data.risk_band === 'medium'
-                          ? 'This profile needs a closer review before approval.'
-                          : 'This score indicates elevated risk and should be managed with caution.'}
-                    </p>
-                  </div>
+                    <div>
+                      <dt className="text-slate-500">Recommendation</dt>
+                      <dd className="font-medium text-slate-900">
+                        {data.risk_band === 'low'
+                          ? 'Eligible for review'
+                          : data.risk_band === 'medium'
+                            ? 'Needs manual review'
+                            : 'Not recommended'}
+                      </dd>
+                    </div>
+                  </dl>
                 </>
               ) : (
-                <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center text-slate-500">
-                  <Sparkles className="mx-auto mb-3 h-8 w-8 text-brand-500" />
-                  Evaluate a borrower to see the risk score.
-                </div>
+                <p className="text-sm text-slate-500">No assessment yet. Fill in the form and select Calculate score.</p>
               )}
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader>
-              <CardTitle>Why this score?</CardTitle>
+              <CardTitle>Score factors</CardTitle>
             </CardHeader>
             <CardContent>
-              {error ? (
-                <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-                  <p className="font-semibold">There was a problem while retrieving the risk assessment.</p>
-                  <p className="mt-1">{error instanceof Error ? error.message : 'Please check the backend connection and try again.'}</p>
-                </div>
-              ) : factors.length > 0 ? (
+              {factors.length > 0 ? (
                 <FactorList factors={factors} />
               ) : (
-                <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 text-sm text-slate-500">
-                  The main reasons behind the score will appear here.
-                </div>
+                <p className="text-sm text-slate-500">The factors behind the score appear here after an assessment.</p>
               )}
             </CardContent>
           </Card>
