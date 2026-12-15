@@ -5,7 +5,7 @@ A full-stack fintech prototype: a FastAPI backend that scores small businesses w
 
 [![CI](https://github.com/raxcode1/pactolus-engine-prototype-ai-solution-for-dr-informal-economy/actions/workflows/ci.yml/badge.svg)](https://github.com/raxcode1/pactolus-engine-prototype-ai-solution-for-dr-informal-economy/actions/workflows/ci.yml)
 
-**Live demo:** [pactolus-engine-prototype.vercel.app](https://pactolus-engine-prototype.vercel.app/) · **API docs:** _API_ADDRESS_/docs
+**Live demo:** [pactolus-engine-prototype.vercel.app](https://pactolus-engine-prototype.vercel.app/) · **API docs:** [pactolus-engine-prototype-ai-soluti.vercel.app/docs](https://pactolus-engine-prototype-ai-soluti.vercel.app/docs)
 
 ![Pactolus credit assessment screen with a score of 653, medium risk](docs/screenshot.png)
 
@@ -51,7 +51,7 @@ All demo data is invented.
 
 ## API
 
-Interactive docs (Swagger UI) are at `/docs` on any running API, for example `http://127.0.0.1:8001/docs` locally.
+Interactive docs (Swagger UI) are at `/docs` on any running API: [live API docs](https://pactolus-engine-prototype-ai-soluti.vercel.app/docs), or `http://127.0.0.1:8001/docs` locally.
 
 | Endpoint | Purpose |
 |---|---|
