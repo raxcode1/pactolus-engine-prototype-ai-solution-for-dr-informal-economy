@@ -3,7 +3,7 @@
 **Alternative-data credit scoring for the Dominican Republic's informal economy.**
 A full-stack fintech prototype: a FastAPI backend that scores small businesses without a credit history, reads their bank statements, and explains every point of the score in a React + TypeScript dashboard.
 
-[![CI](https://github.com/raxcode1/pactolus-engine-prototype-ai-solution-for-dr-informal-economy/actions/workflows/ci.yml/badge.svg)](https://github.com/raxcode1/pactolus-engine-prototype-ai-solution-for-dr-informal-economy/actions/workflows/ci.yml)
+[![CI](https://github.com/raxonlab/pactolus-engine-prototype-ai-solution-for-dr-informal-economy/actions/workflows/ci.yml/badge.svg)](https://github.com/raxonlab/pactolus-engine-prototype-ai-solution-for-dr-informal-economy/actions/workflows/ci.yml)
 
 **Live demo:** [pactolus-engine-prototype.vercel.app](https://pactolus-engine-prototype.vercel.app/) · **API docs:** [pactolus-engine-prototype-ai-soluti.vercel.app/docs](https://pactolus-engine-prototype-ai-soluti.vercel.app/docs)
 
@@ -150,7 +150,7 @@ Improving any signal can never lower the score, and tests check that. Because ev
 You need **Python 3.11 or newer** (3.12 recommended), **Node.js 20 or newer** and **Git**.
 
 ```bash
-git clone https://github.com/raxcode1/pactolus-engine-prototype-ai-solution-for-dr-informal-economy.git
+git clone https://github.com/raxonlab/pactolus-engine-prototype-ai-solution-for-dr-informal-economy.git
 cd pactolus-engine-prototype-ai-solution-for-dr-informal-economy
 ```
 
@@ -271,6 +271,6 @@ The full write-up of the problem, design decisions and setup options is in [docs
 ## Author
 
 Raymond Paradell, Software Development student at ITLA and Mathematics student at UASD.
-[GitHub](https://github.com/raxcode1) · [LinkedIn](https://www.linkedin.com/in/raxdotpy)
+[GitHub](https://github.com/raxonlab) · [LinkedIn](https://www.linkedin.com/in/raxdotpy)
 
 Licensed under the terms in [LICENSE.txt](LICENSE.txt).
