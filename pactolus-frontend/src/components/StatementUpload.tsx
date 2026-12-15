@@ -1,6 +1,5 @@
-import { useMemo, useState } from 'react';
-import { UploadCloud, FileText } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { useState } from 'react';
+import { FileText } from 'lucide-react';
 
 type StatementUploadProps = {
   onFileSelected?: (file: File) => void;
@@ -9,24 +8,21 @@ type StatementUploadProps = {
 export function StatementUpload({ onFileSelected }: StatementUploadProps) {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [isDragging, setIsDragging] = useState(false);
-
-  const fileLabel = useMemo(() => {
-    if (!selectedFile) return 'No file selected';
-    return selectedFile.name;
-  }, [selectedFile]);
+  const [message, setMessage] = useState<string | null>(null);
 
   const handleFile = (file: File | null) => {
     if (!file) return;
     if (file.type !== 'application/pdf') {
-      alert('Please upload a PDF file only.');
+      setMessage('Only PDF files are accepted.');
       return;
     }
+    setMessage(null);
     setSelectedFile(file);
     onFileSelected?.(file);
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <label
         onDragOver={(event) => {
           event.preventDefault();
@@ -36,11 +32,10 @@ export function StatementUpload({ onFileSelected }: StatementUploadProps) {
         onDrop={(event) => {
           event.preventDefault();
           setIsDragging(false);
-          const file = event.dataTransfer.files?.[0] ?? null;
-          handleFile(file);
+          handleFile(event.dataTransfer.files?.[0] ?? null);
         }}
-        className={`flex cursor-pointer flex-col items-center justify-center rounded-3xl border-2 border-dashed p-8 text-center transition ${
-          isDragging ? 'border-brand-500 bg-brand-50' : 'border-slate-300 bg-slate-50 hover:border-brand-400'
+        className={`flex cursor-pointer items-center gap-4 rounded border border-dashed p-5 transition-colors ${
+          isDragging ? 'border-navy-600 bg-navy-50' : 'border-slate-400 bg-slate-50 hover:border-navy-600'
         }`}
       >
         <input
@@ -48,32 +43,22 @@ export function StatementUpload({ onFileSelected }: StatementUploadProps) {
           accept="application/pdf"
           onChange={(event) => handleFile(event.target.files?.[0] ?? null)}
         />
-
-        <div className="mb-3 rounded-full bg-white p-3 text-brand-600 shadow-sm">
-          <UploadCloud className="h-7 w-7" />
+        <FileText className="h-6 w-6 shrink-0 text-slate-500" />
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-medium text-slate-900">
+            {selectedFile ? selectedFile.name : 'Select a PDF statement'}
+          </p>
+          <p className="text-xs text-slate-500">
+            {selectedFile
+              ? `${(selectedFile.size / 1024).toFixed(0)} KB`
+              : 'Drag the file here or click to browse. PDF only.'}
+          </p>
         </div>
-
-        <div className="space-y-1">
-          <p className="text-base font-semibold text-slate-900">Upload bank statement</p>
-          <p className="text-sm text-slate-500">Drag and drop a PDF or click to browse</p>
-        </div>
+        <span className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800">
+          Browse
+        </span>
       </label>
-
-      <div className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-3">
-        <div className="flex items-center gap-3">
-          <div className="rounded-xl bg-amber-50 p-2 text-amber-600">
-            <FileText className="h-5 w-5" />
-          </div>
-          <div>
-            <p className="text-sm font-medium text-slate-800">Selected file</p>
-            <p className="text-xs text-slate-500">{fileLabel}</p>
-          </div>
-        </div>
-
-        <Button type="button" variant="secondary" size="sm">
-          Choose PDF
-        </Button>
-      </div>
+      {message && <p className="text-sm text-negative-700">{message}</p>}
     </div>
   );
 }
