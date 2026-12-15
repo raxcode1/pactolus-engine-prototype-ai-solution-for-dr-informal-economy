@@ -1,31 +1,39 @@
-[tool.poetry]
+[project]
 name = "pactolus-engine"
 version = "0.1.0"
 description = "Pactolus Engine AI platform for credit and risk analytics"
-authors = ["Pactolus Engineering <engineering@pactolus.example>"]
 readme = "README.md"
-packages = [{ include = "src" }]
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "fastapi>=0.115.0,<1.0.0",
+    "uvicorn[standard]>=0.30.0,<1.0.0",
+    "pydantic>=2.9.2,<3.0.0",
+    "pydantic-settings>=2.7.0,<3.0.0",
+    "sqlalchemy>=2.0.35,<3.0.0",
+    "asyncpg>=0.29.0,<1.0.0",
+    "celery>=5.5.3,<6.0.0",
+    "PyJWT>=2.10.1,<3.0.0",
+    "redis>=5.0.0,<6.0.0",
+]
 
-[tool.poetry.dependencies]
-python = ">=3.11,<3.14"
-fastapi = "^0.115.0"
-uvicorn = { extras = ["standard"], version = "^0.30.0" }
-pydantic = "^2.9.2"
-pydantic-settings = "^2.7.0"
-sqlalchemy = "^2.0.35"
-asyncpg = "^0.29.0"
-celery = "^5.5.3"
-PyJWT = "^2.10.1"
-redis = "^5.0.0"
+[dependency-groups]
+dev = [
+    "pytest>=8.3.3,<9.0.0",
+    "pytest-asyncio>=0.24.0,<1.0.0",
+    "httpx>=0.28.0,<1.0.0",
+    "ruff>=0.6.5,<1.0.0",
+    "mypy>=1.11.2,<2.0.0",
+]
 
-[tool.poetry.group.dev.dependencies]
-pytest = "^8.3.3"
-pytest-asyncio = "^0.24.0"
-httpx = "^0.28.0"
-ruff = "^0.6.5"
-black = "^24.8.0"
-mypy = "^1.11.2"
-pre-commit = "^4.0.0"
+[tool.vercel]
+# Vercel loads the FastAPI app from src/main.py (needed because the project also uses Celery).
+entrypoint = "src.main:app"
+
+[tool.uv]
+package = false
+
+[tool.poetry]
+package-mode = false
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
@@ -38,10 +46,10 @@ src = ["src"]
 
 [tool.black]
 line-length = 100
-target-version = ["py311"]
+target-version = ["py312"]
 
 [tool.mypy]
-python_version = "3.11"
+python_version = "3.12"
 warn_return_any = true
 warn_unused_configs = true
 check_untyped_defs = true
@@ -51,7 +59,3 @@ disallow_untyped_defs = true
 [[tool.mypy.overrides]]
 module = ["celery.*"]
 ignore_missing_imports = true
-
-[build-system]
-requires = ["poetry-core>=1.9.0"]
-build-backend = "poetry.core.masonry.api"
