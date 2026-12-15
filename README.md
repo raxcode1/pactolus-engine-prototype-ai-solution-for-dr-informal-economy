@@ -23,6 +23,7 @@ Pactolus scores them on the signals they do have: daily cash sales, supplier inv
 |---|---|
 | `POST /api/v1/credit/assess` | Score from 300 to 850, a risk band, and each signal's share of the score |
 | `POST /api/v1/loans/quote` | Largest loan the borrower can afford and a daily repayment plan |
+| `POST /api/v1/statements/analyze` | Read a PDF bank statement in memory: income per day, income steadiness, balance checks |
 | `POST /api/v1/fraud/analyze` | Rule-based flags for cash-out spikes, invoice spikes and volatility |
 | `GET /api/v1/spatial/profile` | Placeholder zone profile from coordinates |
 | `POST /api/v1/jobs/credit-score` | Same scoring through a Celery background job |
@@ -39,6 +40,8 @@ The score is a **transparent, rule-based baseline**, not a trained model. Each s
 | Supplier invoice frequency | 20% |
 | Foot-traffic index | 15% |
 | Phone top-ups | 10% |
+
+When a bank statement is attached, its verified income and steadiness join the score with their own weights; see [docs/statement-format.md](docs/statement-format.md).
 
 Improving any signal can never lower the score, and tests check that. Because every point traces back to an input, the explanation is exact rather than approximated.
 
@@ -83,7 +86,7 @@ docs/                 architecture notes and the full project write-up
 
 - The score uses hand-set weights. The next step is fitting them on real or synthetic repayment data (logistic regression first) and reporting AUC.
 - The spatial profile is a placeholder; a real version would use DR province or neighborhood data.
-- The PDF statement upload page is a UI preview; the backend doesn't parse statements yet.
+- The statement reader supports one text-based PDF layout and a made-up sample statement. Scanned statements and real bank layouts are next.
 - Loans carry no interest yet; adding a fixed-payment (French) amortization schedule is planned.
 
 The full write-up of the problem, design decisions and setup options is in [docs/README-full.md](docs/README-full.md).

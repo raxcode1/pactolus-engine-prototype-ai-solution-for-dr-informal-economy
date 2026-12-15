@@ -22,8 +22,18 @@ def _to_float(value: object, default: float = 0.0) -> float:
 
 
 def build_feature_vector(data: Mapping[str, object]) -> dict[str, float]:
-    """Transform informal borrower data into a simple numeric feature map."""
-    return {
+    """Transform informal borrower data into a simple numeric feature map.
+
+    When ``data["statement"]`` holds bank statement signals, two verified features are added.
+    """
+    statement = data.get("statement")
+    verified: dict[str, float] = {}
+    if isinstance(statement, Mapping):
+        verified = {
+            "statement_daily_income": _to_float(statement.get("average_daily_income", 0.0)),
+            "statement_income_stability": _to_float(statement.get("income_stability", 0.0)),
+        }
+    return verified | {
         "daily_cash_sales": _to_float(data.get("daily_cash_sales", 0.0)),
         "supplier_invoice_frequency": _to_float(data.get("supplier_invoice_frequency", 0.0)),
         "telco_topup_amount": _to_float(data.get("telco_topup_amount", 0.0)),

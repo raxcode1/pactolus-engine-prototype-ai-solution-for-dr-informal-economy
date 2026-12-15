@@ -2,6 +2,7 @@ import { useState } from 'react';
 import Dashboard from '@/pages/Dashboard';
 import Upload from '@/pages/Upload';
 import { cn } from '@/lib/utils';
+import type { StatementAnalysis } from '@/services/api';
 
 type View = 'assessment' | 'documents';
 
@@ -12,6 +13,7 @@ const tabs: { id: View; label: string }[] = [
 
 export default function App() {
   const [activeView, setActiveView] = useState<View>('assessment');
+  const [statement, setStatement] = useState<StatementAnalysis | null>(null);
 
   return (
     <div className="flex min-h-screen flex-col bg-[#f4f6f8] text-slate-800">
@@ -46,7 +48,23 @@ export default function App() {
       </header>
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 md:px-6">
-        {activeView === 'assessment' ? <Dashboard /> : <Upload />}
+        {/* Both pages stay mounted so the form and the statement survive a tab switch. */}
+        <div hidden={activeView !== 'assessment'}>
+          <Dashboard
+            statement={statement}
+            onRemoveStatement={() => setStatement(null)}
+            onAddStatement={() => setActiveView('documents')}
+          />
+        </div>
+        <div hidden={activeView !== 'documents'}>
+          <Upload
+            attached={statement}
+            onUseStatement={(next) => {
+              setStatement(next);
+              setActiveView('assessment');
+            }}
+          />
+        </div>
       </main>
 
       <footer className="border-t border-slate-300 bg-white">
