@@ -15,7 +15,7 @@ export function FactorList({ factors }: FactorListProps) {
         <tr className="border-b border-slate-300 text-xs uppercase tracking-wide text-slate-500">
           <th className="py-2 pr-3 font-medium">Factor</th>
           <th className="py-2 pr-3 font-medium">What it shows</th>
-          <th className="py-2 text-right font-medium">Weight</th>
+          <th className="py-2 text-right font-medium">Share of score</th>
         </tr>
       </thead>
       <tbody>
